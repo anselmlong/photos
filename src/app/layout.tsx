@@ -4,7 +4,15 @@ import { type Metadata } from "next";
 import { Playfair_Display, Source_Sans_3 } from "next/font/google";
 import { pastHeroScript } from "./_components/past-hero";
 
+const shareImage = {
+  url: "/clips/legacy-cropped-poster.jpg",
+  width: 1280,
+  height: 720,
+  alt: "Anselm Long — Photography",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://photos.anselmlong.com"),
   title: "Anselm Long — Photography",
   description: "Portraits, weddings, events, and motion work by Anselm Long",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
@@ -12,6 +20,15 @@ export const metadata: Metadata = {
     title: "Anselm Long — Photography",
     description: "Capturing authentic moments with warmth and artistry",
     type: "website",
+    url: "/",
+    siteName: "Anselm Long — Photography",
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Anselm Long — Photography",
+    description: "Capturing authentic moments with warmth and artistry",
+    images: [shareImage.url],
   },
 };
 

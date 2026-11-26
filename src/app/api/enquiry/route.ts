@@ -54,11 +54,17 @@ async function sendTelegramFallback(text: string) {
     return { ok: false, error: "Telegram fallback is not configured." };
   }
 
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (error) {
+    return { ok: false, error: `Telegram fallback failed: ${errorMessage(error)}` };
+  }
 
   if (!res.ok) {
     return { ok: false, error: `Telegram fallback failed with ${res.status}.` };
@@ -150,14 +156,19 @@ export async function POST(req: Request) {
   let emailError: string | null = null;
   if (process.env.RESEND_API_KEY) {
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const { error } = await resend.emails.send({
-      from: fromEmail,
-      to: adminEmail,
-      replyTo: data.email,
-      subject: `New enquiry: ${data.eventTitle} - ${data.name}`,
-      html,
-      text,
-    });
+    let error: unknown;
+    try {
+      ({ error } = await resend.emails.send({
+        from: fromEmail,
+        to: adminEmail,
+        replyTo: data.email,
+        subject: `New enquiry: ${data.eventTitle} - ${data.name}`,
+        html,
+        text,
+      }));
+    } catch (thrown) {
+      error = thrown ?? "Resend request threw.";
+    }
 
     if (!error) {
       return NextResponse.json({
