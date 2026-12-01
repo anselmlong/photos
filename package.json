@@ -12,7 +12,11 @@
     "optimize:videos": "node scripts/optimize-videos.mjs",
     "optimize:media": "node scripts/generate-media.mjs",
     "optimize": "bun run optimize:images && bun run optimize:videos && bun run optimize:media",
-    "sync:drive": "node scripts/sync-drive-images.mjs"
+    "sync:drive": "node scripts/sync-drive-images.mjs",
+    "add:photos": "node scripts/add-photos.mjs",
+    "drop": "node scripts/drop-photos.mjs",
+    "setup:drop": "node scripts/setup-drop-folder.mjs",
+    "pick": "node scripts/pick-photos.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

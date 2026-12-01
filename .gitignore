@@ -45,3 +45,5 @@ bun.lockb
 /scripts/.image-manifest.json
 /scripts/.video-manifest.json
 .gstack/
+.env*
+.cache/

@@ -51,7 +51,54 @@ For production email delivery, `RESEND_FROM_EMAIL` should use a sender on a doma
 ## Adding Photos
 
 The site reads gallery data from `src/lib/media.ts` and optimized image files from
-`public/gallery/`.
+`public/gallery/`. All local tools below are **incremental** — they optimize into
+AVIF/WebP/JPG (max 2560px) and append new entries to `src/lib/media.ts` without
+clobbering existing `alt`, `category`, or `featured` fields.
+
+### 1. Portfolio Drop Folder (Fastest)
+
+Run once in Terminal to create `~/Desktop/Portfolio Drop` with category subfolders
+and a double-clickable uploader:
+
+```bash
+bun run setup:drop
+```
+
+Then drag exported JPGs into `events/`, `portraits/`, `weddings/`, `sports/`,
+`landscape/`, or `street/` (or `<category>/featured/` for featured shots) and either
+double-click **`Upload to Portfolio.command`** or run:
+
+```bash
+bun run drop            # optimize, append to media.ts, move originals to _processed/
+bun run drop -- --push  # also commit & push to origin/main
+```
+
+### 2. Visual Contact-Sheet Picker
+
+Browse one or more local job folders (e.g. `[work]` shoots) in your browser, click
+to select, assign categories/featured stars, and export a selection JSON:
+
+```bash
+bun run pick -- ~/Pictures/"[work] Event Name"
+```
+
+Click **Export Selection JSON** and **Copy CLI Command**, then run:
+
+```bash
+bun run add:photos -- --manifest=~/Downloads/portfolio-selection.json
+```
+
+### 3. Incremental CLI
+
+Add specific files or folders directly from the terminal:
+
+```bash
+bun run add:photos -- --category=events --dry-run /path/to/exported-jpgs
+bun run add:photos -- --category=events /path/to/exported-jpgs
+```
+
+Flags: `--category=<cat>`, `--featured`, `--dry-run`, `--manifest=<path>`. Camera
+RAW files (`.arw`, `.cr3`, `.nef`, etc.) are automatically skipped with a warning.
 
 ### Google Drive Sync
 
